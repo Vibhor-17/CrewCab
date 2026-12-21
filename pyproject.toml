@@ -1,0 +1,19 @@
+[project]
+name = "task-2"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Vibhor-17", email = "vibhorbharatiya@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.1.4",
+]
+
+[project.scripts]
+task-2 = "task_2:main"
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14.0"]
+build-backend = "uv_build"
