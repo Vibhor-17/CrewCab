@@ -1,0 +1,8 @@
+{% load socialaccount %}
+
+{% if messages %}
+    {% for message in messages %}<p style="color:red;">{{ message }}</p>{% endfor %}
+{% endif %}
+
+<h1>Sign in to CrewCab</h1>
+<a href="{% provider_login_url 'google' %}">Sign in with BITS Google</a>

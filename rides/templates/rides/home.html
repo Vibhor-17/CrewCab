@@ -1,0 +1,10 @@
+{% if user.is_authenticated %}
+    <h2>Signed in as {{ user.get_full_name }} ({{ user.email }})</h2>
+    <form method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+{% else %}
+    <h2>Not signed in</h2>
+    <a href="{% url 'login' %}">Go to Sign In</a>
+{% endif %}
