@@ -1,87 +1,249 @@
 from django.db import models
 
-
-class Timeslot(models.Model):
-    slot = models.CharField(max_length=100, unique=True)           #model feild 1
-    
-    excess_m = models.DecimalField(                               #model feild 2
-        max_digits=4,
-        decimal_places=2,
-        default=1.00)
-    
-    def __str__(self):
-        return self.slot
-
+# 1. Destination
 
 class Destination(models.Model):
-    dest = models.CharField(max_length=100, unique=True)            #model feild 1
-    
-    fare = models.PositiveIntegerField()                            #model feild 2
+    name = models.CharField(max_length=100, unique=True)
+
+    base_fare = models.DecimalField(max_digits=10,decimal_places=2)
     
     def __str__(self):
-        return self.dest
+        return self.name
 
 
-class Student(models.Model):
-    name = models.CharField(max_length=200)
-    user = models.OneToOneField('auth.User', on_delete=models.CASCADE)
-    email = models.EmailField()
 
-class Coordinator(models.Model):
-    name = models.CharField(max_length=200)
-    user = models.OneToOneField('auth.User', on_delete=models.CASCADE)
-    email = models.EmailField()
+from django.conf import settings
+from django.utils import timezone
+# 2. Student Profile 
 
-class Cab(models.Model):
-    final_fare = models.PositiveIntegerField() #1    
-    
-    Id = models.AutoField(primary_key=True)   #2
-    
-    driver = models.CharField(max_length=200) #3
-    
-    seats = models.PositiveIntegerField()   #4
-    
-    date = models.DateField()  #5
-    
-    destination = models.ForeignKey(    #6
-        Destination,
+class StudentProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        related_name="student_profile"
     )
+    phone = models.CharField(max_length=15, blank=True)
+    hostel = models.CharField(max_length=50, blank=True)
+    admission_year = models.IntegerField()
+
+    @property
+    def current_year(self):
+        today = timezone.localdate()
+        academic_year = (
+            today.year if today.month>=8 else today.year - 1    #August
+        )
+        return academic_year - self.admission_year + 1  # ex 2026-2026 +1 = 1
+
     
-    time_slot = models.ForeignKey(     #7
-        Timeslot,
-        on_delete=models.PROTECT,
+    def __str__(self):
+        return self.user.email
+
+
+# 3. Time Slot
+
+class TimeSlot(models.Model):
+
+    class SlotChoices(models.TextChoices):
+        MORNING = "MORNING", "Morning"
+        AFTERNOON = "AFTERNOON", "Afternoon"
+        EVENING = "EVENING", "Evening"
+        NIGHT = "NIGHT", "Night"
+
+    name = models.CharField(
+        max_length=20,
+        choices=SlotChoices.choices,
+        unique=True
     )
-    
-    has_left = models.BooleanField(default=False)  #8
-    
-    passengers = models.ManyToManyField(       #9
-        Student,
-        blank=True,
-    )
+
+    excess_multiplier = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        )
 
     def __str__(self):
-        return f"{self.driver} ({self.destination} - {self.time_slot})"
+        return self.get_name_display()
 
-class RideRequest(models.Model):
-    name = models.CharField(max_length=200)
-    
+
+
+
+
+# 4. Trip
+from django.core.exceptions import ValidationError
+
+def validate_future_date(value):
+    if value < timezone.localdate():
+        raise ValidationError("Travel date cannot be in the past.")
+
+
+class Trip(models.Model):
     destination = models.ForeignKey(
         Destination,
         on_delete=models.PROTECT,
+        related_name="trips"
     )
-    
-    time_slot = models.ForeignKey(
-        Timeslot,
-        on_delete=models.PROTECT,
-    )
-    
-    year = models.PositiveBigIntegerField()
-    
-    submitted_at = models.DateTimeField(auto_now_add=True) #not manually addition
 
-    Id = models.AutoField(primary_key=True)
+    date = models.DateField(
+        validators=[validate_future_date]        #no future datees
+    )
+
+    time_slot = models.ForeignKey(
+        TimeSlot,
+        on_delete=models.PROTECT,
+        related_name="trips"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["destination", "date", "time_slot"],
+                name="unique_destination_date_timeslot"
+            )
+        ]
 
     def __str__(self):
-        return f"{self.name} ({self.destination} - {self.time_slot})"
+        return f"{self.destination} - {self.date} - {self.time_slot}"
 
+
+# 5. Cab
+from django.core.validators import MinValueValidator
+from django.db.models import Q
+class Cab(models.Model):
+
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Open"
+        DISPATCHED = "DISPATCHED", "Dispatched"
+
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.PROTECT,
+        related_name="cabs"
+    )
+
+    driver_name = models.CharField(max_length=100)
+    driver_phone = models.CharField(max_length=15, blank=True)
+
+    capacity = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1)]
+    )
+
+    status = models.CharField(
+        max_length=15,
+        choices=Status.choices,
+        default=Status.OPEN
+    )
+
+    # Captured when the cab is dispatched
+    total_fare = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    dispatched_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(capacity__gte=1),
+                name="cab_capacity_at_least_one"
+            )
+        ]
+
+    def __str__(self):
+        return f"Cab {self.id} - {self.trip}"
+
+
+
+
+
+# 6. Ride Request
+
+class RideRequest(models.Model):
+
+    class Status(models.TextChoices):
+        WAITING = "WAITING", "Waiting"
+        ASSIGNED = "ASSIGNED", "Assigned"
+        CANCELLED = "CANCELLED", "Cancelled"
+        EXPIRED = "EXPIRED", "Expired"
+
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name="ride_requests"
+    )
+
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.PROTECT,
+        related_name="requests"
+    )
+
+    cab = models.ForeignKey(
+        Cab,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="ride_requests"
+    )
+
+    status = models.CharField(
+        max_length=15,
+        choices=Status.choices,
+        default=Status.WAITING
+    )
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    # Historical individual fare share
+    fare_share = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+    def clean(self):
+        super().clean()
+
+        errors = {}
+
+        if self.cab_id and self.trip_id:
+            if self.cab.trip_id != self.trip_id:
+                errors["cab"] = "Cab and request must belong to the same trip."
+
+        if self.status == self.Status.ASSIGNED and not self.cab_id:
+            errors["cab"] = "An assigned request must have a cab."
+
+        if self.status != self.Status.ASSIGNED and self.cab_id:
+            errors["cab"] = "Only assigned requests can have a cab."
+
+        if errors:
+            raise ValidationError(errors)
+
+    class Meta:
+        constraints = [
+            # A student can have only one WAITING request per trip.
+            models.UniqueConstraint(
+                fields=["student", "trip"],
+                condition=Q(status="WAITING"),
+                name="one_waiting_request_per_student_trip"
+            ),
+
+            # An assigned request must have a cab.
+            models.CheckConstraint(
+                condition=(
+                    Q(status="ASSIGNED", cab__isnull=False)
+                    |
+                    (~Q(status="ASSIGNED") & Q(cab__isnull=True))
+                ),
+                name="assigned_request_requires_cab"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student} - {self.trip} - {self.status}"
