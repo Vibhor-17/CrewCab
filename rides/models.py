@@ -120,7 +120,7 @@ class Cab(models.Model):
     )
 
     driver_name = models.CharField(max_length=100)
-    driver_phone = models.CharField(max_length=15, blank=True)
+    driver_phone = models.CharField(max_length=15)
 
     capacity = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1)]
@@ -150,7 +150,11 @@ class Cab(models.Model):
             models.CheckConstraint(
                 condition=Q(capacity__gte=1),
                 name="cab_capacity_at_least_one"
-            )
+            ),
+            models.UniqueConstraint(
+                        fields=["trip", "driver_phone"],
+                        name="unique_driver_per_trip"
+                    )
         ]
 
     def __str__(self):

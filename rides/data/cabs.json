@@ -1,0 +1,29 @@
+[
+    {
+        "cab_code": "CAB001",
+        "destination": "Delhi Airport",
+        "date": "2027-01-05",
+        "time_slot": "MORNING",
+        "driver_name": "Raj Kumar",
+        "driver_phone": "9876543210",
+        "capacity": 4
+    },
+    {
+        "cab_code": "CAB002",
+        "destination": "Delhi Airport",
+        "date": "2027-01-05",
+        "time_slot": "MORNING",
+        "driver_name": "Amit Sharma",
+        "driver_phone": "9876543211",
+        "capacity": 4
+    },
+    {
+        "cab_code": "CAB003",
+        "destination": "Chandigarh",
+        "date": "2027-01-06",
+        "time_slot": "EVENING",
+        "driver_name": "Rohit Kumar",
+        "driver_phone": "9876543212",
+        "capacity": 4
+    }
+]
