@@ -1,4 +1,4 @@
-### Model relationships
+## Model relationships
 
 ```mermaid
 erDiagram
@@ -10,36 +10,63 @@ erDiagram
     STUDENT_PROFILE ||--o{ RIDE_REQUEST : submits
     CAB o|--o{ RIDE_REQUEST : assigned_to
 ```
-### Process
-a student (which is a user) books a trip through a riderequest. So the riderequest class has a student(class) who booked it and a trip for which it was booked . In addition to it, it also has a cab(which in turn is of that trip) but this cab eild could also be null. 
-based on this procedure I designed the models in this manner
+
+## Process
+
+A student (who is also a `User`) books a trip through a `RideRequest`. So, the `RideRequest` model has a student who made the request and a trip for which it was booked.
+
+It also has a `cab` field (which belongs to that particular trip), but this field can be null initially. A cab is assigned only when the coordinator dispatches it, after processing the priority queue.
+
+Based on this procedure, I designed the models in this manner.
+
 ### Destination
-a destination has a name feild and a base_fare feild and a method to find its name 
 
-### StudentProfile 
-this class/model has a user and phone,hosteland admission_year. further i have used decorator "@property" in which i calculate the current year . i also have a method for finding email of user.
+A destination has a `name` field and a `base_fare` field. I also added a `__str__()` method to return the destination's name.
 
-#TimeSlot
-this Model has a textchoices feild(name) as there could no more timeslots than these four choices. I also added a excess_multiplier feild which is for obvious reasons.
+### StudentProfile
+
+This model has a `User` relationship along with `phone`, `hostel` and `admission_year` fields.
+
+I have used the `@property` decorator to calculate the student's `current_year` instead of storing it separately. I also added a `__str__()` method to return the user's email.
+
+### TimeSlot
+
+This model uses a `TextChoices` field (`name`), as there can only be four available time slots: Morning, Afternoon, Evening and Night.
+
+I also added an `excess_multiplier` field for the fare calculation (depending on the time slot).
 
 ### Trip
-this model is responible as the student always books a trip insteadof cab .it has destination, date and time_sot feild . also a connstriant for these to be unique and a method to return my desired f string
 
-###cab
-this a model which is associated with a trip. it has driver_name and driver_phone(unique constraint and also this is the decider so coordinator and admin should keep in mind that this is valid only if one driver can operate at most one cab for a particular trip. Make driver_phone mandatory if we're using it as the identifier.) and capacity(necessarially greater than 1:constraint) and a status. status could only be within choices: OPEN and DISPATCHED.
-it also has total_fare (calculated as: base_fare * excess_multplier) and a dispatched_at.  
+This model represents the actual trip that a student books, rather than an individual cab. It has `destination`, `date` and `time_slot` fields.
 
-#RideRequest
-this is the most important Model in my view.
- a student creates a riderequest for a trip. it also has a cab but null and blank = true (cause it alloted only when dispatched and within the priority queue proper position)
- it also has a submitted_at and a updated_at as a student might edit at a different time and so his position in the priority queue may change so that's why.
- is a a fare_share which is also null and blank = ture cause only when alloted
- it has a status choice out of wiating assigned cancelled and expired(when the date has passed)
- there i also added a clean method just in case
- there are also 2 constraints of 1. only one waiting request per student trip and obviously an assigned request requires cab.
- there is also a method to get the desired f string.
+I also added a constraint to ensure that this combination is unique (so the same trip isn't created more than once), along with a `__str__()` method to return the formatted trip details.
 
+### Cab
 
+This model is associated with a `Trip`. It has `driver_name`, `driver_phone`, `capacity` and `status` fields.
 
+The combination of `trip` and `driver_phone` has a unique constraint (based on the assumption that one driver can operate at most one cab for a particular trip). Since the phone number is used to identify the driver, it is mandatory.
 
+The `capacity` field has a constraint to ensure that it cannot be less than 1. The `status` field has two possible choices: `OPEN` and `DISPATCHED`.
 
+It also has `total_fare` (intended to be calculated as `base_fare * excess_multiplier`) and `dispatched_at`, which are captured when the cab is dispatched.
+
+### RideRequest
+
+This is the most important model in my view.
+
+A student creates a `RideRequest` for a particular trip. It also has a `cab` field, but this can be null and blank initially (because a cab is allocated only when the request is assigned during dispatch).
+
+I have also added `submitted_at` and `updated_at` fields. A student might edit their request at a later time, which can change their position in the priority queue. That's why I have kept track of both timestamps.
+
+There is also a `fare_share` field, which is null and blank initially (because it is calculated only after the student is assigned a cab).
+
+The `status` field has four possible choices: `WAITING`, `ASSIGNED`, `CANCELLED` and `EXPIRED` (when the travel date has passed).
+
+I also added a `clean()` method to validate the cab and trip relationship, and to ensure that only assigned requests have a cab.
+
+There are two database constraints:
+1. A student can have only one `WAITING` request per trip.
+2. An `ASSIGNED` request must have a cab, while other requests cannot have one.
+
+Finally, I added a `__str__()` method to return the student, trip and request status.
