@@ -1,0 +1,54 @@
+{% extends 'rides/base.html' %}
+{% block title %}My cab · CrewCab{% endblock %}
+{% block section_label %}Student space / My cab{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Your assigned ride</div>
+        <h1>My cab</h1>
+        <p class="subheading">Driver details, your fare share and the fellow students assigned to your cab.</p>
+    </div>
+</div>
+{% if assigned_request and cab %}
+<div class="grid grid-2">
+    <section class="card card-pad">
+        <div class="trip-top">
+            <div><div class="eyebrow">Destination</div><div class="trip-destination">{{ assigned_request.trip.destination.name }}</div></div>
+            <span class="badge badge-green">Assigned</span>
+        </div>
+        <p class="muted small">{{ assigned_request.trip.date|date:'l, d F Y' }} · {{ assigned_request.trip.time_slot.get_name_display }}</p>
+        <div class="divider"></div>
+        <div class="detail-list">
+            <div class="detail-item"><div class="detail-label">Driver</div><div class="detail-value">{{ cab.driver_name }}</div></div>
+            <div class="detail-item"><div class="detail-label">Driver phone</div><div class="detail-value"><a href="tel:{{ cab.driver_phone }}">{{ cab.driver_phone }}</a></div></div>
+            <div class="detail-item"><div class="detail-label">Your fare share</div><div class="detail-value">₹{{ assigned_request.fare_share }}</div></div>
+            <div class="detail-item"><div class="detail-label">Cab capacity</div><div class="detail-value">{{ cab.capacity }} seats</div></div>
+        </div>
+    </section>
+    <section class="card card-pad">
+        <div class="trip-top"><h2>Cabmates</h2><span class="badge">{{ cabmates|length|add:1 }} passengers</span></div>
+        <p class="muted tiny">Contact details are visible here only because these students share your assigned cab.</p>
+        <div class="divider"></div>
+        <div class="passenger">
+            <div class="avatar">YOU</div>
+            <div><div class="passenger-name">{{ user.get_full_name|default:user.email }}</div><div class="passenger-meta">{{ assigned_request.student.phone }} · You</div></div>
+        </div>
+        {% for mate in cabmates %}
+        <div class="passenger">
+            <div class="avatar">{{ mate.student.user.get_full_name|default:mate.student.user.email|slice:':1'|upper }}</div>
+            <div><div class="passenger-name">{{ mate.student.user.get_full_name|default:mate.student.user.email }}</div><div class="passenger-meta">{{ mate.student.phone }} · {{ mate.student.hostel }}</div></div>
+        </div>
+        {% empty %}
+        <p class="small muted">No other passengers have been assigned to this cab.</p>
+        {% endfor %}
+    </section>
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon">⌁</div>
+    <h2>No cab assigned yet</h2>
+    <p class="muted small">Your cab details will appear here after a coordinator dispatches a cab for one of your waiting requests.</p>
+    <a class="btn btn-secondary" href="{% url 'my_requests' %}">View my requests</a>
+</div>
+{% endif %}
+{% endblock %}

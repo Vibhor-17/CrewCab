@@ -1,0 +1,37 @@
+{% extends 'rides/base.html' %}
+{% block title %}Manage cabs · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Cabs{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">Fleet management</div><h1>Manage cabs</h1><p class="subheading">Add cabs to upcoming trips. Dispatched cabs are locked to preserve ride history.</p></div>
+    <div class="actions"><a class="btn btn-secondary" href="{% url 'coordinator_destinations' %}">Destinations</a><a class="btn btn-primary" href="{% url 'cab_create' %}">＋ Add cab</a></div>
+</div>
+{% if cabs %}
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>Cab</th><th>Trip</th><th>Driver</th><th>Seats</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for cab in cabs %}
+            <tr>
+                <td><strong>#{{ cab.id }}</strong></td>
+                <td><strong>{{ cab.trip.destination.name }}</strong><div class="muted tiny">{{ cab.trip.date|date:'d M Y' }} · {{ cab.trip.time_slot.get_name_display }}</div></td>
+                <td>{{ cab.driver_name }}<div class="muted tiny">{{ cab.driver_phone }}</div></td>
+                <td>{{ cab.assigned_count }}/{{ cab.capacity }}</td>
+                <td>{% if cab.status == 'OPEN' %}<span class="badge badge-amber">Open</span>{% else %}<span class="badge badge-green">Dispatched</span>{% endif %}</td>
+                <td>
+                    {% if cab.status == 'OPEN' %}
+                    <div class="actions">
+                        <a class="btn btn-secondary btn-small" href="{% url 'cab_edit' cab.id %}">Edit</a>
+                        <form method="post" action="{% url 'cab_delete' cab.id %}" onsubmit="return confirm('Remove this open cab?');">{% csrf_token %}<button class="btn btn-danger btn-small" type="submit">Remove</button></form>
+                    </div>
+                    {% else %}<span class="muted tiny">Locked after dispatch</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state"><div class="empty-icon">＋</div><h2>No cabs added</h2><p class="muted small">Add a cab for a destination, date and time slot to make it available for dispatch.</p><a class="btn btn-primary" href="{% url 'cab_create' %}">Add first cab</a></div>
+{% endif %}
+{% endblock %}

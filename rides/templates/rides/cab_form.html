@@ -1,0 +1,24 @@
+{% extends 'rides/base.html' %}
+{% block title %}{{ page_title }} · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Cab management{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Fleet management</div><h1>{{ page_title }}</h1><p class="subheading">Choose the trip and enter the driver and capacity details. A trip is created automatically when it does not exist yet.</p></div></div>
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="destination">Destination</label>
+                <select id="destination" name="destination" required><option value="">Choose destination</option>{% for destination in destinations %}<option value="{{ destination.id }}" {% if destination_id == destination.id|stringformat:'s' %}selected{% endif %}>{{ destination.name }}</option>{% endfor %}</select>
+                {% if field_errors.destination %}<span class="field-error">{{ field_errors.destination }}</span>{% endif %}
+            </div>
+            <div class="field"><label for="date">Trip date</label><input id="date" name="date" type="date" min="{{ minimum_date }}" value="{{ date_value }}" required>{% if field_errors.date %}<span class="field-error">{{ field_errors.date }}</span>{% endif %}</div>
+            <div class="field"><label for="time_slot">Time slot</label><select id="time_slot" name="time_slot" required><option value="">Choose time slot</option>{% for slot in time_slots %}<option value="{{ slot.id }}" {% if time_slot_id == slot.id|stringformat:'s' %}selected{% endif %}>{{ slot.get_name_display }}</option>{% endfor %}</select>{% if field_errors.time_slot %}<span class="field-error">{{ field_errors.time_slot }}</span>{% endif %}</div>
+            <div class="field"><label for="driver_name">Driver name</label><input id="driver_name" name="driver_name" type="text" maxlength="100" value="{{ driver_name }}" required>{% if field_errors.driver_name %}<span class="field-error">{{ field_errors.driver_name }}</span>{% endif %}</div>
+            <div class="field"><label for="driver_phone">Driver phone</label><input id="driver_phone" name="driver_phone" type="tel" maxlength="15" value="{{ driver_phone }}" required>{% if field_errors.driver_phone %}<span class="field-error">{{ field_errors.driver_phone }}</span>{% endif %}</div>
+            <div class="field"><label for="capacity">Seat capacity</label><input id="capacity" name="capacity" type="number" min="1" max="32767" value="{{ capacity }}" required>{% if field_errors.capacity %}<span class="field-error">{{ field_errors.capacity }}</span>{% endif %}</div>
+        </div>
+        <div class="form-actions"><a class="btn btn-secondary" href="{% url 'coordinator_cabs' %}">Cancel</a><button class="btn btn-primary" type="submit">Save cab →</button></div>
+    </form>
+</div>
+{% endblock %}

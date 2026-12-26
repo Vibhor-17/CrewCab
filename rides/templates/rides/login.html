@@ -1,8 +1,53 @@
 {% load socialaccount %}
-
-{% if messages %}
-    {% for message in messages %}<p style="color:red;">{{ message }}</p>{% endfor %}
-{% endif %}
-
-<h1>Sign in to CrewCab</h1>
-<a href="{% provider_login_url 'google' %}">Sign in with BITS Google</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · CrewCab</title>
+    <style>
+        :root { --green: #176b52; --ink: #17211f; --muted: #68736f; --line: #e4e8e1; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: #f3f5ef; color: var(--ink); font: 15px/1.55 Inter, system-ui, sans-serif; display: grid; place-items: center; padding: 24px; }
+        .layout { width: min(930px, 100%); min-height: 530px; background: white; border: 1px solid var(--line); border-radius: 25px; overflow: hidden; display: grid; grid-template-columns: 1.1fr .9fr; box-shadow: 0 24px 70px rgba(20,45,35,.1); }
+        .visual { background: #172b25; color: white; padding: 46px; display: flex; flex-direction: column; justify-content: space-between; }
+        .brand { font-size: 20px; font-weight: 850; letter-spacing: -.5px; }
+        .mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #d8eddf; color: #145640; margin-right: 8px; }
+        .visual h1 { font-size: 42px; line-height: 1.06; letter-spacing: -1.7px; max-width: 390px; margin: 0 0 17px; }
+        .visual p { color: #c0d0c7; max-width: 350px; font-size: 13px; }
+        .visual-foot { color: #9cb0a5; text-transform: uppercase; letter-spacing: 1.7px; font-size: 10px; }
+        .login { padding: 50px 42px; display: flex; flex-direction: column; justify-content: center; }
+        .kicker { color: var(--green); font-size: 10px; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 800; }
+        h2 { margin: 8px 0; font-size: 27px; letter-spacing: -.9px; }
+        .muted { color: var(--muted); font-size: 12px; }
+        .google { margin-top: 28px; border: 1px solid #dce3dc; background: white; color: #22302a; min-height: 48px; border-radius: 10px; display: flex; justify-content: center; align-items: center; gap: 12px; text-decoration: none; font-size: 12px; font-weight: 800; }
+        .google:hover { background: #f7faf7; }
+        .g { font-size: 19px; font-weight: 900; color: #4285f4; }
+        .notice { margin-top: 17px; padding: 12px; background: #f4f7f3; border-radius: 9px; color: #69756e; font-size: 10px; }
+        .alert { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff0ee; color: #a43f38; font-size: 11px; }
+        @media(max-width:700px) { .layout { display: block; min-height: 0; } .visual { padding: 28px; min-height: 270px; } .visual h1 { font-size: 32px; } .visual-foot { margin-top: 22px; } .login { padding: 35px 28px; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <section class="visual">
+        <div class="brand"><span class="mark">C</span> CrewCab</div>
+        <div>
+            <h1>One ride.<br>Shared better.</h1>
+            <p>Coordinate campus cab pools, keep track of your place in the queue, and travel with fellow BITSians.</p>
+        </div>
+        <div class="visual-foot">BITS Pilani · Student ride coordination</div>
+    </section>
+    <section class="login">
+        <div class="kicker">Welcome to CrewCab</div>
+        <h2>Sign in to continue</h2>
+        <p class="muted">Use your official BITS Pilani Google account to access your rides.</p>
+        {% if messages %}
+            {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
+        {% endif %}
+        <a class="google" href="{% provider_login_url 'google' next=next_url %}"><span class="g">G</span> Continue with BITS Google</a>
+        <div class="notice">Access is restricted to <strong>@pilani.bits-pilani.ac.in</strong> accounts. Your phone number and hostel are collected after your first sign-in.</div>
+    </section>
+</div>
+</body>
+</html>

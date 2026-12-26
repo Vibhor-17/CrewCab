@@ -1,0 +1,62 @@
+{% extends 'rides/base.html' %}
+{% block title %}My requests · CrewCab{% endblock %}
+{% block section_label %}Student space / My requests{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Your ride history</div>
+        <h1>My requests</h1>
+        <p class="subheading">Track each request and manage it while it is still waiting.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'new_request' %}">＋ New request</a></div>
+</div>
+{% if ride_requests %}
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>Trip</th><th>Requested</th><th>Status</th><th>Queue position</th><th>Fare</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for item in ride_requests %}
+            <tr>
+                <td>
+                    <strong>{{ item.trip.destination.name }}</strong>
+                    <div class="muted tiny">{{ item.trip.date|date:'d M Y' }} · {{ item.trip.time_slot.get_name_display }}</div>
+                </td>
+                <td>{{ item.submitted_at|date:'d M Y, H:i' }}</td>
+                <td>
+                    {% if item.status == 'WAITING' %}<span class="badge badge-amber">Waiting</span>
+                    {% elif item.status == 'ASSIGNED' %}<span class="badge badge-green">Assigned</span>
+                    {% elif item.status == 'CANCELLED' %}<span class="badge badge-red">Cancelled</span>
+                    {% else %}<span class="badge">Expired</span>{% endif %}
+                </td>
+                <td>
+                    {% if item.status == 'WAITING' %}
+                        <strong>{{ item.queue_ahead|add:1 }}{% if item.queue_ahead|add:1 == 1 %}st{% elif item.queue_ahead|add:1 == 2 %}nd{% elif item.queue_ahead|add:1 == 3 %}rd{% else %}th{% endif %}</strong>
+                        <div class="muted tiny">of {{ item.queue_total }}</div>
+                    {% else %}<span class="muted">—</span>{% endif %}
+                </td>
+                <td>{% if item.fare_share %}₹{{ item.fare_share }}{% else %}<span class="muted">Not assigned</span>{% endif %}</td>
+                <td>
+                    {% if item.status == 'WAITING' %}
+                    <div class="actions">
+                        <a class="btn btn-secondary btn-small" href="{% url 'edit_request' item.id %}">Edit</a>
+                        <form method="post" action="{% url 'cancel_request' item.id %}" onsubmit="return confirm('Cancel this waiting request?');">
+                            {% csrf_token %}<button class="btn btn-danger btn-small" type="submit">Cancel</button>
+                        </form>
+                    </div>
+                    {% elif item.status == 'ASSIGNED' %}<a class="btn btn-secondary btn-small" href="{% url 'my_cab' %}">View cab</a>
+                    {% else %}<span class="muted tiny">No actions</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon">＋</div>
+    <h2>You have no ride requests</h2>
+    <p class="muted small">When you request a trip, it will appear here with its queue position and status.</p>
+    <a class="btn btn-primary" href="{% url 'new_request' %}">Request your first ride</a>
+</div>
+{% endif %}
+{% endblock %}

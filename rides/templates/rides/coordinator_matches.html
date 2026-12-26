@@ -1,0 +1,51 @@
+{% extends 'rides/base.html' %}
+{% block title %}Find matches · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Match preview{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">Queue allocation</div><h1>Find matches</h1><p class="subheading">Preview who would receive seats if each open cab were dispatched now. This page does not assign anyone.</p></div>
+    <div class="actions"><a class="btn btn-secondary" href="{% url 'coordinator_dashboard' %}">Overview</a><a class="btn btn-secondary" href="{% url 'coordinator_cabs' %}">Manage cabs</a></div>
+</div>
+<div class="alert alert-info">Each cab preview is calculated against the current waiting queue. Dispatch rechecks the queue inside a database transaction, so a cancellation or edit made after this preview is respected.</div>
+{% if trips %}
+    <div class="grid" style="gap:25px;">
+    {% for trip in trips %}
+        <section>
+            <div class="page-heading" style="align-items:center;margin-bottom:13px;">
+                <div><h2>{{ trip.destination.name }}</h2><p class="muted small">{{ trip.date|date:'D, d M Y' }} · {{ trip.time_slot.get_name_display }} · {{ trip.waiting_requests|length }} waiting</p></div>
+            </div>
+            <div class="grid grid-2">
+                {% for match in trip.match_cards %}
+                <article class="card match-card">
+                    <div class="trip-top">
+                        <div><div class="eyebrow">Open cab #{{ match.cab.id }}</div><h3>{{ match.cab.driver_name }}</h3><div class="muted tiny">{{ match.cab.driver_phone }} · Capacity {{ match.cab.capacity }}</div></div>
+                        <div class="match-number">{{ match.passengers|length }}</div>
+                    </div>
+                    <div class="divider"></div>
+                    {% if match.passengers %}
+                        <div class="eyebrow" style="margin-bottom:8px;">Would be assigned</div>
+                        {% for passenger in match.passengers %}
+                        <div class="passenger">
+                            <div class="avatar">{{ passenger.student.user.get_full_name|default:passenger.student.user.email|slice:':1'|upper }}</div>
+                            <div><div class="passenger-name">{{ passenger.student.user.get_full_name|default:passenger.student.user.email }}</div><div class="passenger-meta">Batch {{ passenger.student.admission_year }} · Updated {{ passenger.updated_at|date:'d M, H:i' }}</div></div>
+                        </div>
+                        {% endfor %}
+                        <div class="divider"></div>
+                        <div class="trip-top"><span class="muted tiny">{{ match.remaining }} waiting after this cab</span><span class="badge badge-green">Preview only</span></div>
+                        <form method="post" action="{% url 'dispatch_cab' match.cab.id %}" onsubmit="return confirm('Dispatch cab #{{ match.cab.id }} and assign the current top {{ match.passengers|length }} waiting request(s)?');" style="margin-top:13px;">
+                            {% csrf_token %}<button class="btn btn-primary" type="submit">Dispatch this cab →</button>
+                        </form>
+                    {% else %}
+                        <p class="muted small">No students are waiting for this trip. This cab cannot be dispatched yet.</p>
+                        <button class="btn btn-secondary" type="button" disabled>No matches</button>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+    </div>
+{% else %}
+<div class="card empty-state"><div class="empty-icon">⌁</div><h2>No open cabs to match</h2><p class="muted small">Create an open cab for an upcoming trip, or check back when a trip has waiting requests.</p><a class="btn btn-primary" href="{% url 'cab_create' %}">Add a cab</a></div>
+{% endif %}
+{% endblock %}

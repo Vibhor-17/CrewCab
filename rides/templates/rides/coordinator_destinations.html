@@ -1,0 +1,28 @@
+{% extends 'rides/base.html' %}
+{% block title %}Destinations · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Destinations{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><div class="eyebrow">Served routes</div><h1>Destinations</h1><p class="subheading">Maintain the destinations students can request and their base fares.</p></div>
+    <div class="actions"><a class="btn btn-secondary" href="{% url 'coordinator_cabs' %}">Manage cabs</a><a class="btn btn-primary" href="{% url 'destination_create' %}">＋ Add destination</a></div>
+</div>
+{% if destinations %}
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>Destination</th><th>Base fare</th><th>Trips linked</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for destination in destinations %}
+            <tr>
+                <td><strong>{{ destination.name }}</strong></td>
+                <td>₹{{ destination.base_fare }}</td>
+                <td>{{ destination.trip_count }}</td>
+                <td><div class="actions"><a class="btn btn-secondary btn-small" href="{% url 'destination_edit' destination.id %}">Edit</a><form method="post" action="{% url 'destination_delete' destination.id %}" onsubmit="return confirm('Remove this destination? It cannot be removed if trips already use it.');">{% csrf_token %}<button class="btn btn-danger btn-small" type="submit">Remove</button></form></div></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state"><div class="empty-icon">⌖</div><h2>No destinations yet</h2><p class="muted small">Add the served destinations students should be able to request.</p><a class="btn btn-primary" href="{% url 'destination_create' %}">Add destination</a></div>
+{% endif %}
+{% endblock %}

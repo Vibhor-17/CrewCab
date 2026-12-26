@@ -1,0 +1,45 @@
+{% extends 'rides/base.html' %}
+{% block title %}Coordinator overview · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Operations overview</div>
+        <h1>Coordinator dashboard</h1>
+        <p class="subheading">A live view of waiting demand, dispatch activity and available cab capacity.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'coordinator_cabs' %}">Manage cabs</a>
+        <a class="btn btn-primary" href="{% url 'coordinator_matches' %}">Find matches →</a>
+    </div>
+</div>
+<div class="stats-grid">
+    <div class="card stat"><div class="stat-label">Students waiting</div><div class="stat-value">{{ total_waiting }}</div><div class="stat-note">Across upcoming trips</div></div>
+    <div class="card stat"><div class="stat-label">Dispatched today</div><div class="stat-value">{{ dispatched_today }}</div><div class="stat-note">Cabs sent out today</div></div>
+    <div class="card stat"><div class="stat-label">Free seats</div><div class="stat-value">{{ free_seats }}</div><div class="stat-note">Across open cabs</div></div>
+    <div class="card stat"><div class="stat-label">Trips without cabs</div><div class="stat-value">{{ trips_without_open_cab }}</div><div class="stat-note">Waiting demand, no open cab</div></div>
+</div>
+<div class="page-heading" style="align-items:center;margin-bottom:15px;">
+    <div><h2>Trips with waiting students</h2><p class="muted small">Prioritise trips that have demand but no open cab.</p></div>
+    <a href="{% url 'coordinator_matches' %}" class="btn btn-secondary btn-small">Open match preview</a>
+</div>
+{% if waiting_by_trip %}
+<div class="card table-wrap">
+    <table>
+        <thead><tr><th>Trip</th><th>Waiting</th><th>Open cabs</th><th>Operations</th></tr></thead>
+        <tbody>
+            {% for trip in waiting_by_trip %}
+            <tr>
+                <td><strong>{{ trip.destination.name }}</strong><div class="muted tiny">{{ trip.date|date:'d M Y' }} · {{ trip.time_slot.get_name_display }}</div></td>
+                <td><strong>{{ trip.waiting_count }}</strong></td>
+                <td>{% if trip.open_cab_count %}<span class="badge badge-green">{{ trip.open_cab_count }} open</span>{% else %}<span class="badge badge-red">No open cab</span>{% endif %}</td>
+                <td><a class="btn btn-secondary btn-small" href="{% url 'coordinator_matches' %}">Review matches</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty-state"><div class="empty-icon">✓</div><h2>No waiting queues</h2><p class="muted small">There are no waiting requests for upcoming trips right now.</p></div>
+{% endif %}
+{% endblock %}

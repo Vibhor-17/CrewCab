@@ -1,0 +1,51 @@
+{% extends 'rides/base.html' %}
+{% block title %}{{ page_title }} · CrewCab{% endblock %}
+{% block section_label %}Student space / Ride request{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">{% if ride_request %}Update your queue entry{% else %}Join a trip queue{% endif %}</div>
+        <h1>{{ page_title }}</h1>
+        <p class="subheading">A request joins the queue for a destination, date and time slot. Seats are assigned only when a coordinator dispatches a cab.</p>
+    </div>
+</div>
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="destination">Destination</label>
+                <select id="destination" name="destination" required>
+                    <option value="">Choose a served destination</option>
+                    {% for destination in destinations %}
+                    <option value="{{ destination.id }}" {% if destination_id == destination.id|stringformat:'s' %}selected{% endif %}>{{ destination.name }} · Base fare ₹{{ destination.base_fare }}</option>
+                    {% endfor %}
+                </select>
+                {% if field_errors.destination %}<span class="field-error">{{ field_errors.destination }}</span>{% endif %}
+                {% if not destinations %}<span class="help-text">No destinations are available yet. Please contact a coordinator.</span>{% endif %}
+            </div>
+            <div class="field">
+                <label for="date">Travel date</label>
+                <input id="date" name="date" type="date" min="{{ minimum_date }}" value="{{ date_value }}" required>
+                {% if field_errors.date %}<span class="field-error">{{ field_errors.date }}</span>{% endif %}
+            </div>
+            <div class="field">
+                <label for="time_slot">Time slot</label>
+                <select id="time_slot" name="time_slot" required>
+                    <option value="">Choose a time slot</option>
+                    {% for slot in time_slots %}
+                    <option value="{{ slot.id }}" {% if time_slot_id == slot.id|stringformat:'s' %}selected{% endif %}>{{ slot.get_name_display }}</option>
+                    {% endfor %}
+                </select>
+                {% if field_errors.time_slot %}<span class="field-error">{{ field_errors.time_slot }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="divider"></div>
+        <p class="help-text">Queue priority is based on admission year first, then the most recent request update time. Editing a waiting request updates its queue timestamp.</p>
+        <div class="form-actions">
+            <a class="btn btn-secondary" href="{% url 'my_requests' %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">{% if ride_request %}Save changes{% else %}Submit request{% endif %} →</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

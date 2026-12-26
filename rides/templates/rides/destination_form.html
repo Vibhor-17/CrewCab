@@ -1,0 +1,16 @@
+{% extends 'rides/base.html' %}
+{% block title %}{% if destination %}Edit destination{% else %}Add destination{% endif %} · CrewCab{% endblock %}
+{% block section_label %}Coordinator / Destinations{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Served routes</div><h1>{% if destination %}Edit destination{% else %}Add destination{% endif %}</h1><p class="subheading">The base fare is multiplied by the selected time slot’s excess multiplier during dispatch.</p></div></div>
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="field field-full"><label for="name">Destination name</label><input id="name" name="name" type="text" maxlength="100" value="{{ name_value }}" required>{% if field_errors.name %}<span class="field-error">{{ field_errors.name }}</span>{% endif %}</div>
+            <div class="field field-full"><label for="base_fare">Base fare (₹)</label><input id="base_fare" name="base_fare" type="number" step="0.01" min="0" value="{{ fare_value }}" required>{% if field_errors.base_fare %}<span class="field-error">{{ field_errors.base_fare }}</span>{% endif %}</div>
+        </div>
+        <div class="form-actions"><a class="btn btn-secondary" href="{% url 'coordinator_destinations' %}">Cancel</a><button class="btn btn-primary" type="submit">Save destination →</button></div>
+    </form>
+</div>
+{% endblock %}

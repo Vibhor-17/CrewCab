@@ -1,0 +1,31 @@
+{% extends 'rides/base.html' %}
+{% block title %}Complete profile · CrewCab{% endblock %}
+{% block section_label %}Student profile{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">One-time setup</div>
+        <h1>Complete your profile</h1>
+        <p class="subheading">We need your contact details before you can request a ride. Your phone number is shown only to students assigned to the same cab.</p>
+    </div>
+</div>
+{% if profile_error %}<div class="alert alert-error">{{ profile_error }}</div>{% endif %}
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="field field-full">
+                <label for="phone">Phone number</label>
+                <input id="phone" name="phone" type="tel" maxlength="15" value="{{ phone_value|default:'' }}" placeholder="e.g. +91 98765 43210" required>
+                {% if field_errors.phone %}<span class="field-error">{{ field_errors.phone }}</span>{% endif %}
+            </div>
+            <div class="field field-full">
+                <label for="hostel">Hostel</label>
+                <input id="hostel" name="hostel" type="text" maxlength="50" value="{{ hostel_value|default:'' }}" placeholder="e.g. Krishna Bhawan" required>
+                {% if field_errors.hostel %}<span class="field-error">{{ field_errors.hostel }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile →</button></div>
+    </form>
+</div>
+{% endblock %}

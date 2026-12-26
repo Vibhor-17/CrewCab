@@ -1,0 +1,50 @@
+{% extends 'rides/base.html' %}
+{% block title %}Trip board · CrewCab{% endblock %}
+{% block section_label %}Student space / Trip board{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Plan your next ride</div>
+        <h1>Trip board</h1>
+        <p class="subheading">Upcoming trips, waiting queues and seat availability in one place.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" href="{% url 'new_request' %}">＋ Request a ride</a></div>
+</div>
+{% if trips %}
+    <div class="grid grid-2">
+        {% for trip in trips %}
+        <article class="card trip-card">
+            <div class="trip-top">
+                <div>
+                    <div class="trip-destination">{{ trip.destination.name }}</div>
+                    <div class="trip-meta">{{ trip.date|date:'D, d M Y' }} · {{ trip.time_slot.get_name_display }}</div>
+                </div>
+                <span class="badge">{{ trip.waiting_count }} waiting</span>
+            </div>
+            <div>
+                <div class="eyebrow" style="margin-bottom:10px;">Cabs for this trip</div>
+                {% for cab in trip.board_cabs %}
+                <div class="cab-row">
+                    <div>
+                        <div class="seat-count">Cab #{{ cab.id }} · {{ cab.assigned_count }}/{{ cab.capacity }} seats</div>
+                        <div class="seat-caption">{{ cab.free_seats }} seat{{ cab.free_seats|pluralize }} free</div>
+                    </div>
+                    {% if cab.status == 'DISPATCHED' %}<span class="badge badge-green">Dispatched</span>{% else %}<span class="badge badge-amber">Open</span>{% endif %}
+                </div>
+                {% empty %}
+                <div class="small muted">No cab has been added yet.</div>
+                {% endfor %}
+            </div>
+            <div class="actions"><a class="btn btn-secondary btn-small" href="{% url 'new_request' %}">Join this trip’s queue</a></div>
+        </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <div class="empty-icon">↗</div>
+        <h2>No upcoming trips yet</h2>
+        <p class="muted small">Be the first to request a ride. Your trip will appear here once it enters the system.</p>
+        <a class="btn btn-primary" href="{% url 'new_request' %}">Request a ride</a>
+    </div>
+{% endif %}
+{% endblock %}
